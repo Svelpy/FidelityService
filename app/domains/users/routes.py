@@ -182,6 +182,13 @@ async def list_users(
     sucursal_id: Annotated[UUID | None, Query()] = None,
     role: Annotated[Role | None, Query()] = None,
     order_by_points: Annotated[bool, Query()] = False,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Busca por nombre, apellidos, CI o teléfono.",
+        ),
+    ] = None,
 ) -> PaginatedResponse[UserResponse]:
     return await UserService.list(
         db_session,
@@ -190,6 +197,7 @@ async def list_users(
         sucursal_id=sucursal_id,
         role=role,
         order_by_points=order_by_points,
+        q=q,
     )
 
 

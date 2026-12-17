@@ -173,6 +173,7 @@ def test_list_delega_todos_los_filtros(
                 "status": EstadoCanje.CANJEADO.value,
                 "sucursal_id": str(sucursal_id),
                 "negocio_id": str(negocio_id),
+                "q": "ana",
             },
         )
 
@@ -190,6 +191,7 @@ def test_list_delega_todos_los_filtros(
         status=EstadoCanje.CANJEADO,
         sucursal_id=sucursal_id,
         negocio_id=negocio_id,
+        q="ana",
     )
 
 

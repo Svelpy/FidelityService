@@ -262,9 +262,14 @@ def test_list_devuelve_vale_con_negocio_y_categoria(
             )
         ],
     )
-    with patch.object(ValeService, "list", new=AsyncMock(return_value=page)):
-        response = client.get("/vales/")
+    with patch.object(
+        ValeService,
+        "list",
+        new=AsyncMock(return_value=page),
+    ) as service:
+        response = client.get("/vales/?q=cafe")
     assert response.status_code == 200
+    assert service.await_args.kwargs["q"] == "cafe"
     item = response.json()["data"][0]
     assert set(item) == {"vale", "negocio", "categoria"}
     assert item["negocio"]["id"] == str(vale.negocio_id)

@@ -180,7 +180,7 @@ def test_list_users_permite_roles_autorizados_y_devuelve_paginacion(
         sucursal_id = uuid4()
         response = client.get(
             f"/users/?page=1&per_page=10&sucursal_id={sucursal_id}"
-            "&role=CAJERO&order_by_points=true"
+            "&role=CAJERO&order_by_points=true&q=ana"
         )
 
     assert response.status_code == 200
@@ -191,6 +191,7 @@ def test_list_users_permite_roles_autorizados_y_devuelve_paginacion(
         sucursal_id=sucursal_id,
         role=Role.CAJERO,
         order_by_points=True,
+        q="ana",
     )
 
 
@@ -404,6 +405,7 @@ def test_list_users_valida_paginacion(
     assert client.get("/users/?page=0").status_code == 422
     assert client.get("/users/?role=INVALIDO").status_code == 422
     assert client.get("/users/?sucursal_id=invalido").status_code == 422
+    assert client.get(f"/users/?q={'a' * 101}").status_code == 422
 
 
 @pytest.mark.parametrize("actor_role", [Role.ADMIN, Role.CAJERO])

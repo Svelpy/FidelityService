@@ -29,6 +29,7 @@ from app.shared.enums import EstadoCanje
 from app.shared.errors.codes import ErrorCode
 from app.shared.errors.exceptions import AppException
 from app.shared.schemas.pagination import PaginatedResponse
+from app.shared.services.search import build_search_filters
 
 
 logger = get_logger(__name__)
@@ -164,6 +165,7 @@ class ValeService:
         categoria_id: UUID | None = None,
         negocio_id: UUID | None = None,
         include_deleted: bool = False,
+        q: str | None = None,
     ) -> PaginatedResponse[ValeListResponse]:
         if page < 1 or per_page < 1 or per_page > 100:
             raise AppException(
@@ -178,6 +180,7 @@ class ValeService:
             filters.append(Vale.categoria_id == categoria_id)
         if negocio_id is not None:
             filters.append(Vale.negocio_id == negocio_id)
+        filters.extend(build_search_filters(q, Vale.nombre, Vale.descripcion))
 
         total_result = await db_session.execute(
             select(func.count()).select_from(Vale).where(*filters)

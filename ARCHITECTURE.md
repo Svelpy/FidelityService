@@ -1109,7 +1109,17 @@ has_permission(role, module, action) -> bool
 
 `shared/services/validators.py` contiene validadores reutilizables sin acceso a base de datos.
 
-## 16.5 Shared schemas
+## 16.5 Search
+
+`shared/services/search.py` construye los filtros del parámetro `q` de los listados:
+
+```python
+build_search_filters(text, *columns) -> list[ColumnElement[bool]]
+```
+
+La búsqueda es parcial, ignora mayúsculas y tildes, y exige que cada palabra aparezca en al menos una columna. Cada service decide en qué columnas busca.
+
+## 16.6 Shared schemas
 
 ```text
 shared/schemas/errors.py
@@ -1117,7 +1127,7 @@ shared/schemas/pagination.py
 shared/schemas/tree.py
 ```
 
-## 16.6 Shared errors
+## 16.7 Shared errors
 
 ```text
 shared/errors/codes.py

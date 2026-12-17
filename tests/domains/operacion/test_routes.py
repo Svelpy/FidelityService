@@ -169,6 +169,7 @@ def test_list_delega_filtros_opcionales(
                 "emisor_id": str(operation.emisor_id),
                 "receptor_id": str(operation.receptor_id),
                 "sucursal_id": str(operation.sucursal_id),
+                "q": "ana",
             },
         )
 
@@ -188,6 +189,7 @@ def test_list_delega_filtros_opcionales(
         receptor_id=operation.receptor_id,
         sucursal_id=operation.sucursal_id,
         anulada=None,
+        q="ana",
     )
 
 

@@ -59,6 +59,13 @@ async def list_canjes(
     status_filter: Annotated[EstadoCanje | None, Query(alias="status")] = None,
     sucursal_id: Annotated[UUID | None, Query()] = None,
     negocio_id: Annotated[UUID | None, Query()] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Busca por nombre, apellidos o CI del cliente, código de canje o referencia.",
+        ),
+    ] = None,
 ) -> PaginatedResponse[CanjeListResponse]:
     return await CanjeService.list(
         db_session,
@@ -73,6 +80,7 @@ async def list_canjes(
         status=status_filter,
         sucursal_id=sucursal_id,
         negocio_id=negocio_id,
+        q=q,
     )
 
 

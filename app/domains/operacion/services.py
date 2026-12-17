@@ -26,6 +26,7 @@ from app.shared.enums import Role
 from app.shared.errors.codes import ErrorCode
 from app.shared.errors.exceptions import AppException
 from app.shared.schemas.pagination import PaginatedResponse
+from app.shared.services.search import build_search_filters
 
 
 logger = get_logger(__name__)
@@ -258,6 +259,7 @@ class OperacionService:
         receptor_id: UUID | None = None,
         sucursal_id: UUID | None = None,
         anulada: bool | None = None,
+        q: str | None = None,
     ) -> PaginatedResponse[OperacionListResponse]:
         if page < 1 or per_page < 1 or per_page > 100:
             raise AppException(
@@ -265,9 +267,18 @@ class OperacionService:
                 422,
                 ErrorCode.VALIDATION_ERROR,
             )
+        receptor = aliased(User)
+        emisor = aliased(User)
         filters = [
             Operacion.is_deleted.is_(False),
             *cls._visibility_filters(actor_id, actor_role),
+            *build_search_filters(
+                q,
+                receptor.nombre,
+                receptor.apellidos,
+                receptor.ci,
+                Operacion.referencia,
+            ),
         ]
         if emisor_id is not None:
             filters.append(Operacion.emisor_id == emisor_id)
@@ -280,11 +291,12 @@ class OperacionService:
         elif anulada is False:
             filters.append(Operacion.anulada_at.is_(None))
         total_result = await db_session.execute(
-            select(func.count()).select_from(Operacion).where(*filters)
+            select(func.count())
+            .select_from(Operacion)
+            .join(receptor, receptor.id == Operacion.receptor_id)
+            .where(*filters)
         )
         total = int(total_result.scalar_one())
-        receptor = aliased(User)
-        emisor = aliased(User)
         result = await db_session.execute(
             select(Operacion, receptor, emisor, Sucursal)
             .join(receptor, receptor.id == Operacion.receptor_id)

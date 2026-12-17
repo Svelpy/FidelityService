@@ -32,6 +32,7 @@ from app.shared.enums import Role, TipoNegocio
 from app.shared.errors.codes import ErrorCode
 from app.shared.errors.exceptions import AppException
 from app.shared.schemas.pagination import PaginatedResponse
+from app.shared.services.search import build_search_filters
 from app.shared.services.validators import validator_password
 
 
@@ -423,6 +424,7 @@ class UserService:
         sucursal_id: UUID | None = None,
         role: Role | None = None,
         order_by_points: bool = False,
+        q: str | None = None,
     ) -> PaginatedResponse[UserResponse]:
         if page < 1:
             raise AppException(
@@ -444,6 +446,15 @@ class UserService:
             filters.append(User.sucursal_id == sucursal_id)
         if role is not None:
             filters.append(User.role == role)
+        filters.extend(
+            build_search_filters(
+                q,
+                User.nombre,
+                User.apellidos,
+                User.ci,
+                User.telefono,
+            )
+        )
 
         total_result = await db_session.execute(
             select(func.count()).select_from(User).where(*filters)

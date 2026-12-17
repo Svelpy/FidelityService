@@ -55,6 +55,13 @@ async def list_operaciones(
     receptor_id: Annotated[UUID | None, Query()] = None,
     sucursal_id: Annotated[UUID | None, Query()] = None,
     anulada: Annotated[bool | None, Query()] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Busca por nombre, apellidos o CI del cliente, o por referencia.",
+        ),
+    ] = None,
 ) -> PaginatedResponse[OperacionListResponse]:
     return await OperacionService.list(
         db_session,
@@ -66,6 +73,7 @@ async def list_operaciones(
         receptor_id=receptor_id,
         sucursal_id=sucursal_id,
         anulada=anulada,
+        q=q,
     )
 
 

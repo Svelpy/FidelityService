@@ -124,6 +124,13 @@ async def list_vales(
     per_page: Annotated[int, Query(ge=1, le=100)] = 20,
     categoria_id: Annotated[UUID | None, Query()] = None,
     negocio_id: Annotated[UUID | None, Query()] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Busca por nombre o descripción del vale.",
+        ),
+    ] = None,
 ) -> PaginatedResponse[ValeListResponse]:
     return await ValeService.list(
         db_session,
@@ -131,6 +138,7 @@ async def list_vales(
         per_page=per_page,
         categoria_id=categoria_id,
         negocio_id=negocio_id,
+        q=q,
     )
 
 

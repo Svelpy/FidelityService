@@ -29,6 +29,7 @@ from app.shared.enums import EstadoCanje, Role
 from app.shared.errors.codes import ErrorCode
 from app.shared.errors.exceptions import AppException
 from app.shared.schemas.pagination import PaginatedResponse
+from app.shared.services.search import build_search_filters
 
 
 logger = get_logger(__name__)
@@ -326,6 +327,7 @@ class CanjeService:
         status: EstadoCanje | None = None,
         sucursal_id: UUID | None = None,
         negocio_id: UUID | None = None,
+        q: str | None = None,
     ) -> PaginatedResponse[CanjeListResponse]:
         if page < 1 or per_page < 1 or per_page > 100:
             raise AppException(
@@ -339,6 +341,14 @@ class CanjeService:
                 actor_id,
                 actor_role,
                 actor_sucursal_id,
+            ),
+            *build_search_filters(
+                q,
+                User.nombre,
+                User.apellidos,
+                User.ci,
+                Canje.codigo_canje,
+                Canje.referencia,
             ),
         ]
         if cliente_id is not None:
@@ -357,12 +367,14 @@ class CanjeService:
         total_result = await db_session.execute(
             select(func.count())
             .select_from(Canje)
+            .join(User, User.id == Canje.cliente_id)
             .join(Vale, Vale.id == Canje.vale_id)
             .where(*filters)
         )
         total = int(total_result.scalar_one())
         result = await db_session.execute(
             select(Canje, Vale, Sucursal, Negocio)
+            .join(User, User.id == Canje.cliente_id)
             .join(Vale, Vale.id == Canje.vale_id)
             .outerjoin(Sucursal, Sucursal.id == Canje.sucursal_id)
             .join(Negocio, Negocio.id == Vale.negocio_id)
